@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meto — Meet someone worth talking to</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #FAFAFA;
+            --surface: #FFFFFF;
+            --surface-soft: #F4F4F5;
+            --text: #09090B;
+            --text-secondary: #52525B;
+            --text-muted: #A1A1AA;
+            --border: #E4E4E7;
+            --primary: #18181B;
+            --primary-hover: #27272A;
+            --error: #EF4444;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --container: 1200px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg); color: var(--text); line-height: 1.5; }
+        .container { width: min(100% - 32px, var(--container)); margin-inline: auto; }
+        .w-full { width: 100%; }
+        .text-center { text-align: center; }
+        .bg-soft { background-color: var(--surface-soft); }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            font-family: inherit; font-weight: 500; border-radius: var(--radius-md); cursor: pointer;
+            transition: all 0.2s ease; border: 1px solid transparent; padding-inline: 18px;
+            height: 42px; font-size: 0.95rem; text-decoration: none; white-space: nowrap;
+        }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover:not(:disabled) { background-color: var(--primary-hover); }
+        .btn-secondary { background-color: var(--surface); color: var(--text); border-color: var(--border); }
+        .btn-secondary:hover:not(:disabled) { background-color: var(--surface-soft); }
+        .btn-lg { height: 48px; padding-inline: 24px; font-size: 1rem; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* Navbar */
+        .navbar { position: sticky; top: 0; width: 100%; background: rgba(250, 250, 250, 0.85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); z-index: 100; }
+        .navbar-container { display: flex; align-items: center; justify-content: space-between; height: 70px; }
+        .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); }
+        .logo-text { font-weight: 700; font-size: 1.2rem; letter-spacing: -0.02em; }
+        .nav-links { display: flex; gap: 24px; }
+        .nav-link { text-decoration: none; color: var(--text-secondary); font-size: 0.95rem; font-weight: 500; }
+        .nav-link:hover { color: var(--text); }
+        .nav-actions { display: flex; gap: 12px; align-items: center; }
+        .mobile-menu-toggle { display: none; background: none; border: none; cursor: pointer; color: var(--text); }
+
+        .mobile-menu {
+            position: fixed; top: 70px; left: 0; width: 100%; background: var(--surface);
+            border-bottom: 1px solid var(--border); padding: 20px; display: none; flex-direction: column; gap: 16px;
+        }
+        .mobile-menu.active { display: flex; }
+        .mobile-link { text-decoration: none; color: var(--text); font-weight: 500; font-size: 1.05rem; }
+
+        /* Hero */
+        .hero { padding-block: 80px 100px; }
+        .hero-container { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; }
+        .badge { display: inline-flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); padding: 6px 14px; border-radius: var(--radius-lg); font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 20px; }
+        .badge svg { color: var(--success); }
+        .hero-title { font-size: clamp(2.5rem, 4vw, 3.5rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 16px; }
+        .hero-description { font-size: 1.125rem; color: var(--text-secondary); margin-bottom: 28px; max-width: 500px; }
+        .hero-cta-group { display: flex; gap: 12px; }
+
+        .hero-visual { background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; height: 360px; display: flex; align-items: center; justify-content: center; }
+        .product-mockup { width: 100%; height: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); display: flex; flex-direction: column; overflow: hidden; }
+        .mockup-header { height: 36px; background: var(--surface-soft); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding-inline: 12px; }
+        .mockup-dots { display: flex; gap: 6px; }
+        .mockup-dots span { width: 8px; height: 8px; background: var(--border); border-radius: 50%; }
+        .mockup-title { font-size: 0.75rem; color: var(--text-muted); font-family: monospace; }
+        .mockup-body { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+
+        .chat-bubble { max-width: 80%; padding: 10px 14px; border-radius: var(--radius-md); font-size: 0.875rem; display: flex; gap: 8px; align-items: flex-start; }
+        .chat-bubble.received { background: var(--surface-soft); border: 1px solid var(--border); align-self: flex-start; }
+        .chat-bubble.sent { background: var(--primary); color: white; align-self: flex-end; }
+        .avatar-sm { width: 20px; height: 20px; background: var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+        /* Sections */
+        .section { padding-block: 80px; }
+        .section-header { margin-bottom: 40px; }
+        .section-title { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
+        .section-subtitle { font-size: 1rem; color: var(--text-secondary); }
+        .grid { display: grid; gap: 20px; }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+        .card { background: var(--surface); border: 1px solid var(--border); padding: 28px; border-radius: var(--radius-lg); }
+        .card-icon { width: 44px; height: 44px; background: var(--surface-soft); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--primary); margin-bottom: 16px; }
+        .card-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 6px; }
+        .card-desc { font-size: 0.9rem; color: var(--text-secondary); }
+
+        .step-card { background: var(--surface); border: 1px solid var(--border); padding: 24px; border-radius: var(--radius-lg); display: flex; flex-direction: column; }
+        .step-num { font-size: 1.25rem; font-weight: 700; color: var(--text-muted); font-family: monospace; margin-bottom: 12px; }
+        .step-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 6px; }
+        .step-desc { font-size: 0.875rem; color: var(--text-secondary); }
+
+        .cta-container { max-width: 600px; margin-inline: auto; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+
+        /* Footer */
+        .footer { padding-block: 40px; background: var(--surface); border-top: 1px solid var(--border); }
+        .footer-container { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+        .footer-links { display: flex; gap: 20px; }
+        .footer-links a { text-decoration: none; color: var(--text-secondary); font-size: 0.9rem; }
+        .footer-bottom { border-top: 1px solid var(--border); padding-top: 20px; font-size: 0.85rem; color: var(--text-muted); }
+
+        /* Modals (Auth & Onboarding) */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(9, 9, 11, 0.6); backdrop-filter: blur(4px);
+            display: flex; align-items: center; justify-content: center; z-index: 1000;
+            opacity: 0; visibility: hidden; transition: all 0.2s ease;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+
+        .modal-card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+            width: min(100% - 32px, 480px); max-height: 90vh; display: flex; flex-direction: column;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); overflow: hidden;
+        }
+
+        .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; }
+        .modal-step-indicator { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+        .modal-title { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+        .modal-close { background: none; border: none; cursor: pointer; color: var(--text-secondary); }
+
+        .progress-bar-track { width: 100%; height: 3px; background: var(--surface-soft); }
+        .progress-bar-fill { height: 100%; background: var(--primary); transition: width 0.3s ease; }
+
+        .modal-body { padding: 24px; overflow-y: auto; flex: 1; }
+        .auth-view, .wizard-step { display: none; flex-direction: column; gap: 16px; }
+        .auth-view.active, .wizard-step.active { display: flex; }
+
+        .form-group { display: flex; flex-direction: column; gap: 6px; position: relative; }
+        .form-label { font-size: 0.85rem; font-weight: 600; }
+        .form-input, .form-textarea {
+            width: 100%; height: 44px; padding-inline: 14px; border: 1px solid var(--border);
+            border-radius: var(--radius-md); background: var(--surface); color: var(--text);
+            font-family: inherit; font-size: 0.95rem; outline: none; transition: border-color 0.2s;
+        }
+        .form-input:focus, .form-textarea:focus { border-color: var(--primary); }
+        .form-textarea { height: 90px; padding-top: 10px; resize: none; }
+        .password-wrapper { position: relative; display: flex; align-items: center; }
+        .password-toggle { position: absolute; right: 12px; background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 0.85rem; font-weight: 500; }
+
+        .error-msg { font-size: 0.75rem; color: var(--error); display: none; }
+
+        /* Password strength & requirements */
+        .password-strength-container { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+        .strength-meter-bar { width: 100%; height: 4px; background: var(--surface-soft); border-radius: 2px; overflow: hidden; display: flex; gap: 2px; }
+        .strength-segment { flex: 1; height: 100%; background: var(--border); transition: background 0.3s; }
+        .password-rules { display: flex; flex-direction: column; gap: 4px; font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+        .password-rule.valid { color: var(--success); }
+
+        .gender-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .gender-btn { height: 42px; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-md); font-family: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+        .gender-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .country-list { position: absolute; top: 100%; left: 0; width: 100%; max-height: 160px; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); z-index: 10; display: none; margin-top: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .country-item { padding: 10px 14px; font-size: 0.9rem; cursor: pointer; }
+        .country-item:hover { background: var(--surface-soft); }
+        .country-item.selected { font-weight: 600; background: var(--surface-soft); }
+
+        .hobbies-chips-container { display: flex; flex-wrap: wrap; gap: 6px; max-height: 180px; overflow-y: auto; margin-top: 4px; padding: 2px; }
+        .hobby-chip { padding: 6px 12px; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-lg); font-size: 0.85rem; cursor: pointer; user-select: none; transition: all 0.2s; }
+        .hobby-chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .char-counter { font-size: 0.75rem; color: var(--text-muted); text-align: right; }
+
+        .review-card { background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+        .review-row { display: flex; justify-content: space-between; font-size: 0.875rem; }
+        .review-row span { color: var(--text-secondary); }
+        .review-row strong { max-width: 60%; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .auth-footer-text { font-size: 0.875rem; text-align: center; color: var(--text-secondary); margin-top: 12px; }
+        .auth-footer-text a { color: var(--text); font-weight: 600; text-decoration: underline; cursor: pointer; }
+
+        .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); background: var(--surface); display: flex; gap: 12px; }
+
+        /* Toast */
+        .toast-container { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 1100; pointer-events: none; }
+        .toast { background: var(--primary); color: white; padding: 12px 18px; border-radius: var(--radius-md); font-size: 0.9rem; pointer-events: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.15); animation: fadeIn 0.2s ease; }
+        .toast.error { background: var(--error); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            .nav-links, .nav-actions .btn-secondary { display: none; }
+            .mobile-menu-toggle { display: block; }
+            .hero-container { grid-template-columns: 1fr; }
+            .grid-3, .grid-4 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar" id="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="logo" aria-label="Meto Home">
+                <svg class="logo-icon" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="28" height="28" rx="8" fill="currentColor"/>
+                    <path d="M8 14H20M14 8V20" stroke="#FAFAFA" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+                <span class="logo-text">METO</span>
+            </a>
+            <nav class="nav-links">
+                <a href="#features" class="nav-link">Features</a>
+                <a href="#how-it-works" class="nav-link">How it Works</a>
+                <a href="#about" class="nav-link">About</a>
+            </nav>
+            <div class="nav-actions">
+                <button class="btn btn-secondary" id="navLoginBtn">Log in</button>
+                <button class="btn btn-primary" id="navCtaBtn">Get Started</button>
+            </div>
+            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle Menu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+            </button>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="#features" class="mobile-link">Features</a>
+            <a href="#how-it-works" class="mobile-link">How it Works</a>
+            <a href="#about" class="mobile-link">About</a>
+            <button class="btn btn-secondary w-full" id="mobileLoginBtn">Log in</button>
+            <button class="btn btn-primary w-full" id="mobileCtaBtn">Get Started</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container hero-container">
+                <div class="hero-content">
+                    <div class="badge">
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="4" fill="currentColor"/></svg>
+                        <span>Simple & Human Connections</span>
+                    </div>
+                    <h1 class="hero-title">Meet someone worth talking to.</h1>
+                    <p class="hero-description">Meto helps you find real people, share genuine interests, and start effortless conversations without the noise.</p>
+                    <div class="hero-cta-group">
+                        <button class="btn btn-primary btn-lg" id="heroGetStartedBtn">Get Started</button>
+                        <a href="#how-it-works" class="btn btn-secondary btn-lg">See How It Works</a>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="product-mockup">
+                        <div class="mockup-header">
+                            <div class="mockup-dots"><span></span><span></span><span></span></div>
+                            <span class="mockup-title">meto.app/chat</span>
+                        </div>
+                        <div class="mockup-body">
+                            <div class="chat-bubble received">
+                                <div class="avatar-sm">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                </div>
+                                <span>Hey! Are you into web development too?</span>
+                            </div>
+                            <div class="chat-bubble sent">
+                                <span>Yes! Building clean architecture right now.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section bg-soft" id="features">
+            <div class="container">
+                <div class="section-header text-center">
+                    <h2 class="section-title">Designed for real dialogue</h2>
+                    <p class="section-subtitle">Cut through endless algorithms and connect based on what actually matters.</p>
+                </div>
+                <div class="grid grid-3">
+                    <div class="card">
+                        <div class="card-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                        </div>
+                        <h3 class="card-title">Shared Interests</h3>
+                        <p class="card-desc">Match instantly with people who share your exact passions, hobbies, and goals.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        </div>
+                        <h3 class="card-title">Instant Conversations</h3>
+                        <p class="card-desc">No complicated friend requests or waiting periods. Jump right into meaningful chats.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </div>
+                        <h3 class="card-title">Safe & Calm Space</h3>
+                        <p class="card-desc">A minimal, distraction-free interface built to keep interactions respectful and human.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="how-it-works">
+            <div class="container">
+                <div class="section-header text-center">
+                    <h2 class="section-title">How Meto Works</h2>
+                    <p class="section-subtitle">Four simple steps to your next great conversation.</p>
+                </div>
+                <div class="grid grid-4">
+                    <div class="step-card">
+                        <span class="step-num">01</span>
+                        <h3 class="step-title">Create account</h3>
+                        <p class="step-desc">Securely register with your email and password.</p>
+                    </div>
+                    <div class="step-card">
+                        <span class="step-num">02</span>
+                        <h3 class="step-title">Build profile</h3>
+                        <p class="step-desc">Set up your nickname, hobbies, and personal bio.</p>
+                    </div>
+                    <div class="step-card">
+                        <span class="step-num">03</span>
+                        <h3 class="step-title">Find someone</h3>
+                        <p class="step-desc">Our matching system pairs you with compatible peers.</p>
+                    </div>
+                    <div class="step-card">
+                        <span class="step-num">04</span>
+                        <h3 class="step-title">Start chatting</h3>
+                        <p class="step-desc">Open the chat window and exchange ideas freely.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section bg-soft text-center" id="about">
+            <div class="container cta-container">
+                <h2 class="section-title">Ready to find your circle?</h2>
+                <p class="section-subtitle">Join Meto today and start meeting people worth talking to.</p>
+                <button class="btn btn-primary btn-lg" id="finalGetStartedBtn">Join Meto Now</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-brand">
+                <div class="logo">
+                    <span class="logo-text">METO</span>
+                </div>
+                <p class="footer-desc">Human connections, simplified.</p>
+            </div>
+            <div class="footer-links">
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How it Works</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <p>&copy; 2026 Meto. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div class="modal-overlay" id="modalOverlay" aria-hidden="true">
+        <div class="modal-card" role="dialog" aria-modal="true">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-step-indicator" id="modalStepIndicator">Authentication</span>
+                    <h3 class="modal-title" id="modalTitle">Create your account</h3>
+                </div>
+                <button class="modal-close" id="closeModalBtn" aria-label="Close">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="progress-bar-track" id="modalProgressBarTrack">
+                <div class="progress-bar-fill" id="progressBarFill"></div>
+            </div>
+            <div class="modal-body" id="modalBody">
+                
+                <div class="auth-view active" id="signupView">
+                    <div class="form-group">
+                        <label class="form-label" for="signupEmail">Email Address</label>
+                        <input type="email" id="signupEmail" class="form-input" placeholder="Enter your email" autocomplete="email">
+                        <span class="error-msg" id="errorSignupEmail">Please enter a valid email address.</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="signupPassword">Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="signupPassword" class="form-input" placeholder="Create a password" autocomplete="new-password">
+                            <button type="button" class="password-toggle" id="toggleSignupPassword">Show</button>
+                        </div>
+                        <div class="password-strength-container">
+                            <div class="strength-meter-bar">
+                                <div class="strength-segment" id="seg1"></div>
+                                <div class="strength-segment" id="seg2"></div>
+                                <div class="strength-segment" id="seg3"></div>
+                            </div>
+                            <div class="password-rules">
+                                <span class="password-rule" id="ruleLength">• Minimum 8 characters</span>
+                                <span class="password-rule" id="ruleLetter">• At least one letter</span>
+                                <span class="password-rule" id="ruleNumber">• At least one number</span>
+                            </div>
+                        </div>
+                        <span class="error-msg" id="errorSignupPassword">Password does not meet requirements.</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="signupConfirmPassword">Confirm Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="signupConfirmPassword" class="form-input" placeholder="Confirm your password" autocomplete="new-password">
+                        </div>
+                        <span class="error-msg" id="errorConfirmPassword">Passwords don't match.</span>
+                    </div>
+                    <div class="auth-footer-text">
+                        Already have an account? <a id="switchToLogin">Log in</a>
+                    </div>
+                </div>
+
+                <div class="auth-view" id="loginView">
+                    <div class="form-group">
+                        <label class="form-label" for="loginEmail">Email Address</label>
+                        <input type="email" id="loginEmail" class="form-input" placeholder="name@example.com" autocomplete="email">
+                        <span class="error-msg" id="errorLoginEmail">Please enter your email.</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="loginPassword">Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="loginPassword" class="form-input" placeholder="••••••••" autocomplete="current-password">
+                            <button type="button" class="password-toggle" id="toggleLoginPassword">Show</button>
+                        </div>
+                        <span class="error-msg" id="errorLoginPassword">Please enter your password.</span>
+                    </div>
+                    <div class="auth-footer-text">
+                        Don't have an account? <a id="switchToSignup">Sign up</a>
+                    </div>
+                </div>
+
+                <div class="wizard-step" data-step="1">
+                    <div class="form-group">
+                        <label class="form-label" for="inputName">Full Name</label>
+                        <input type="text" id="inputName" class="form-input" placeholder="e.g. Ahmed Omar" autocomplete="name">
+                        <span class="error-msg" id="errorName">Please enter your full name.</span>
+                    </div>
+                </div>
+
+                <div class="wizard-step" data-step="2">
+                    <div class="form-group">
+                        <label class="form-label" for="inputNickname">Nickname</label>
+                        <input type="text" id="inputNickname" class="form-input" placeholder="How others will see you">
+                        <span class="error-msg" id="errorNickname">Nickname is required (max 30 chars).</span>
+                    </div>
+                </div>
+
+                <div class="wizard-step" data-step="3">
+                    <div class="form-group">
+                        <label class="form-label" for="inputAge">Your Age</label>
+                        <input type="number" id="inputAge" class="form-input" min="13" max="120" value="20">
+                        <span class="error-msg" id="errorAge">Please enter a valid age (13+).</span>
+                    </div>
+                </div>
+
+                <div class="wizard-step" data-step="4">
+                    <div class="form-group">
+                        <label class="form-label" for="countrySearch">Country</label>
+                        <input type="text" id="countrySearch" class="form-input" placeholder="Search country...">
+                        <div class="country-list" id="countryList"></div>
+                        <span class="error-msg" id="errorCountry">Please select a country.</span>
+                    </div>
+                </div>
+
+                <div class="wizard-step" data-step="5">
+                    <div class="form-group">
+                        <label class="form-label">Gender</label>
+                        <div class="gender-grid" id="genderGrid">
+                            <button type="button" class="gender-btn active" data-gender="male">Male</button>
+                            <button type="button" class="gender-btn" data-gender="female">Female</button>
+                            <button type="button" class="gender-btn" data-gender="other">Other</button>
+                            <button type="button" class="gender-btn" data-gender="prefer_not_to_say">Prefer not to say</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wizard-step" data-step="6">
+                    <div class="form-group">
+                        <label class="form-label">Hobbies & Interests (Select at least 3)</label>
+                        <input type="text" id="hobbySearch" class="form-input" placeholder="Search hobbies...">
+                        <div class="hobbies-chips-container" id="hobbiesContainer"></div>
+                        <span class="error-msg" id="errorHobbies">Please select at least 3 hobbies.</span>
+                    </div>
+                </div>
+
+                <div class="wizard-step" data-step="7">
+                    <div class="form-group">
+                        <label class="form-label" for="inputBio">Short Bio (Optional)</label>
+                        <textarea id="inputBio" class="form-textarea" maxlength="150" placeholder="Tell others a bit about yourself..."></textarea>
+                        <span class="char-counter"><span id="charCount">0</span>/150</span>
+                    </div>
+                </div>
+
+                <div class="wizard-step" data-step="8">
+                    <div class="review-card">
+                        <div class="review-row"><span>Email:</span> <strong id="revEmail">-</strong></div>
+                        <div class="review-row"><span>Name:</span> <strong id="revName">-</strong></div>
+                        <div class="review-row"><span>Nickname:</span> <strong id="revNickname">-</strong></div>
+                        <div class="review-row"><span>Age & Gender:</span> <strong id="revAgeGender">-</strong></div>
+                        <div class="review-row"><span>Country:</span> <strong id="revCountry">-</strong></div>
+                        <div class="review-row"><span>Hobbies:</span> <strong id="revHobbies">-</strong></div>
+                        <div class="review-row"><span>Bio:</span> <strong id="revBio">-</strong></div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="prevBtn" style="display: none;">Back</button>
+                <button class="btn btn-primary w-full" id="modalActionBtn">Create Account</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, doc, setDoc, getDoc, getDocs, collection, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBpy4ZUAtE7tKFsMJocnsywZCYAOM3CAMA",
+            authDomain: "ososo-9ff14.firebaseapp.com",
+            projectId: "ososo-9ff14",
+            storageBucket: "ososo-9ff14.firebasestorage.app",
+            messagingSenderId: "753501605833",
+            appId: "1:753501605833:web:475d02965fc1bdc2732218",
+            measurementId: "G-X6X3WKGP38"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Official Hobbies List
+        const HOBBIES = [
+          { id: "programming", label: "Programming" },
+          { id: "web_development", label: "Web Development" },
+          { id: "mobile_development", label: "Mobile Development" },
+          { id: "artificial_intelligence", label: "Artificial Intelligence" },
+          { id: "technology", label: "Technology" },
+          { id: "gaming", label: "Gaming" },
+          { id: "esports", label: "Esports" },
+          { id: "football", label: "Football" },
+          { id: "basketball", label: "Basketball" },
+          { id: "tennis", label: "Tennis" },
+          { id: "fitness", label: "Fitness" },
+          { id: "gym", label: "Gym" },
+          { id: "running", label: "Running" },
+          { id: "swimming", label: "Swimming" },
+          { id: "cycling", label: "Cycling" },
+          { id: "music", label: "Music" },
+          { id: "singing", label: "Singing" },
+          { id: "guitar", label: "Guitar" },
+          { id: "piano", label: "Piano" },
+          { id: "drawing", label: "Drawing" },
+          { id: "digital_art", label: "Digital Art" },
+          { id: "photography", label: "Photography" },
+          { id: "video_editing", label: "Video Editing" },
+          { id: "movies", label: "Movies" },
+          { id: "anime", label: "Anime" },
+          { id: "tv_shows", label: "TV Shows" },
+          { id: "reading", label: "Reading" },
+          { id: "books", label: "Books" },
+          { id: "writing", label: "Writing" },
+          { id: "poetry", label: "Poetry" },
+          { id: "travel", label: "Travel" },
+          { id: "cooking", label: "Cooking" },
+          { id: "cars", label: "Cars" },
+          { id: "motorcycles", label: "Motorcycles" },
+          { id: "business", label: "Business" },
+          { id: "entrepreneurship", label: "Entrepreneurship" },
+          { id: "marketing", label: "Marketing" },
+          { id: "investing", label: "Investing" },
+          { id: "trading", label: "Trading" },
+          { id: "crypto", label: "Crypto" },
+          { id: "science", label: "Science" },
+          { id: "space", label: "Space" },
+          { id: "history", label: "History" },
+          { id: "languages", label: "Languages" },
+          { id: "psychology", label: "Psychology" },
+          { id: "self_development", label: "Self Development" },
+          { id: "productivity", label: "Productivity" },
+          { id: "startups", label: "Startups" },
+          { id: "ui_ux", label: "UI/UX" },
+          { id: "robotics", label: "Robotics" },
+          { id: "chess", label: "Chess" },
+          { id: "board_games", label: "Board Games" },
+          { id: "nature", label: "Nature" },
+          { id: "animals", label: "Animals" },
+          { id: "pets", label: "Pets" },
+          { id: "content_creation", label: "Content Creation" },
+          { id: "social_media", label: "Social Media" },
+          { id: "podcasting", label: "Podcasting" },
+          { id: "blogging", label: "Blogging" },
+          { id: "comedy", label: "Comedy" },
+          { id: "memes", label: "Memes" },
+          { id: "hiking", label: "Hiking" },
+          { id: "camping", label: "Camping" },
+          { id: "gardening", label: "Gardening" }
+        ];
+
+        const COUNTRIES = [
+            { code: "EG", name: "Egypt" },
+            { code: "SA", name: "Saudi Arabia" },
+            { code: "AE", name: "United Arab Emirates" },
+            { code: "US", name: "United States" },
+            { code: "GB", name: "United Kingdom" },
+            { code: "DE", name: "Germany" },
+            { code: "FR", name: "France" },
+            { code: "CA", name: "Canada" }
+        ];
+
+        // State Management
+        let currentMode = "signup"; // "signup" | "login" | "onboarding"
+        let currentOnboardingStep = 1;
+        const totalOnboardingSteps = 8;
+        let activeUserId = null;
+
+        const formData = {
+            email: "",
+            password: "",
+            passwordHash: "",
+            name: "",
+            nickname: "",
+            age: 20,
+            country: "Egypt",
+            gender: "male",
+            hobbies: [],
+            bio: ""
+        };
+
+        // Cryptographic Hash Abstraction (SHA-256 for secure client/server abstraction)
+        async function hashPassword(password) {
+            const msgBuffer = new TextEncoder().encode(password);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function verifyPassword(inputPassword, storedHash) {
+            const hashedInput = await hashPassword(inputPassword);
+            return hashedInput === storedHash;
+        }
+
+        // Firestore Services
+        async function findUserByEmail(email) {
+            const q = query(collection(db, "users"), where("email", "==", email));
+            const querySnapshot = await getDocs(q);
+            if (!querySnapshot.empty) {
+                const docSnap = querySnapshot.docs[0];
+                return { userId: docSnap.id, ...docSnap.data() };
+            }
+            return null;
+        }
+
+        async function getUser(userId) {
+            if (!userId) return null;
+            const docRef = doc(db, "users", userId);
+            const docSnap = await getDoc(docRef);
+            return docSnap.exists() ? docSnap.data() : null;
+        }
+
+        // DOM Elements
+        const modalOverlay = document.getElementById("modalOverlay");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+        const modalActionBtn = document.getElementById("modalActionBtn");
+        const prevBtn = document.getElementById("prevBtn");
+        const modalTitle = document.getElementById("modalTitle");
+        const modalStepIndicator = document.getElementById("modalStepIndicator");
+        const progressBarFill = document.getElementById("progressBarFill");
+        const modalProgressBarTrack = document.getElementById("modalProgressBarTrack");
+
+        // Initialization & Session Checks
+        document.addEventListener("DOMContentLoaded", async () => {
+            const existingId = localStorage.getItem("metoUserId");
+            if (existingId) {
+                const user = await getUser(existingId);
+                if (user) {
+                    activeUserId = existingId;
+                    updateCtaForActiveSession(user.onboardingCompleted);
+                } else {
+                    localStorage.removeItem("metoUserId");
+                }
+            }
+
+            setupNavAndCtas();
+            setupAuthInteractions();
+            setupOnboardingInteractions();
+        });
+
+        function updateCtaForActiveSession(onboardingCompleted) {
+            const navCta = document.getElementById("navCtaBtn");
+            const mobileCta = document.getElementById("mobileCtaBtn");
+            const heroCta = document.getElementById("heroGetStartedBtn");
+            const finalCta = document.getElementById("finalGetStartedBtn");
+            const navLogin = document.getElementById("navLoginBtn");
+
+            const label = onboardingCompleted ? "Open Meto" : "Continue Setup";
+            const handler = (e) => {
+                e.preventDefault();
+                if (onboardingCompleted) {
+                    window.location.href = "chat.html";
+                } else {
+                    startOnboardingMode();
+                }
+            };
+
+            [navCta, mobileCta, heroCta, finalCta].forEach(btn => {
+                if (btn) {
+                    btn.textContent = label;
+                    btn.onclick = handler;
+                }
+            });
+            if (navLogin) navLogin.style.display = "none";
+        }
+
+        function setupNavAndCtas() {
+            const navLogin = document.getElementById("navLoginBtn");
+            const mobileLogin = document.getElementById("mobileLoginBtn");
+            const navCta = document.getElementById("navCtaBtn");
+            const mobileCta = document.getElementById("mobileCtaBtn");
+            const heroCta = document.getElementById("heroGetStartedBtn");
+            const finalCta = document.getElementById("finalGetStartedBtn");
+
+            const openSignup = () => openModal("signup");
+            const openLogin = () => openModal("login");
+
+            if (navLogin) navLogin.onclick = openLogin;
+            if (mobileLogin) mobileLogin.onclick = openLogin;
+            if (navCta) navCta.onclick = openSignup;
+            if (mobileCta) mobileCta.onclick = openSignup;
+            if (heroCta) heroCta.onclick = openSignup;
+            if (finalCta) finalCta.onclick = openSignup;
+
+            if (closeModalBtn) closeModalBtn.onclick = () => modalOverlay.classList.remove("active");
+        }
+
+        function openModal(mode) {
+            currentMode = mode;
+            modalOverlay.classList.add("active");
+            if (mode === "signup" || mode === "login") {
+                switchAuthView(mode);
+            } else if (mode === "onboarding") {
+                startOnboardingMode();
+            }
+        }
+
+        function switchAuthView(mode) {
+            currentMode = mode;
+            document.querySelectorAll(".auth-view").forEach(v => v.classList.remove("active"));
+            document.querySelectorAll(".wizard-step").forEach(v => v.classList.remove("active"));
+            modalProgressBarTrack.style.display = "none";
+            prevBtn.style.display = "none";
+
+            if (mode === "signup") {
+                document.getElementById("signupView").classList.add("active");
+                modalTitle.textContent = "Create your account";
+                modalStepIndicator.textContent = "Authentication";
+                modalActionBtn.textContent = "Create Account";
+            } else {
+                document.getElementById("loginView").classList.add("active");
+                modalTitle.textContent = "Welcome back";
+                modalStepIndicator.textContent = "Authentication";
+                modalActionBtn.textContent = "Log in";
+            }
+        }
+
+        function startOnboardingMode() {
+            currentMode = "onboarding";
+            document.querySelectorAll(".auth-view").forEach(v => v.classList.remove("active"));
+            modalProgressBarTrack.style.display = "block";
+            updateOnboardingStepView();
+        }
+
+        // Auth Interactions & Password UX
+        function setupAuthInteractions() {
+            document.getElementById("switchToLogin").onclick = () => switchAuthView("login");
+            document.getElementById("switchToSignup").onclick = () => switchAuthView("signup");
+
+            // Password show/hide
+            document.getElementById("toggleSignupPassword").onclick = (e) => togglePasswordVisibility("signupPassword", e.target);
+            document.getElementById("toggleLoginPassword").onclick = (e) => togglePasswordVisibility("loginPassword", e.target);
+
+            // Password strength live feedback
+            const passInput = document.getElementById("signupPassword");
+            passInput.oninput = (e) => evaluatePasswordStrength(e.target.value);
+
+            modalActionBtn.onclick = async () => {
+                if (currentMode === "signup") {
+                    await handleSignUpSubmission();
+                } else if (currentMode === "login") {
+                    await handleLoginSubmission();
+                } else if (currentMode === "onboarding") {
+                    await handleOnboardingNext();
+                }
+            };
+        }
+
+        function togglePasswordVisibility(fieldId, btnElem) {
+            const field = document.getElementById(fieldId);
+            if (field.type === "password") {
+                field.type = "text";
+                btnElem.textContent = "Hide";
+            } else {
+                field.type = "password";
+                btnElem.textContent = "Show";
+            }
+        }
+
+        function evaluatePasswordStrength(password) {
+            const hasLength = password.length >= 8;
+            const hasLetter = /[a-zA-Z]/.test(password);
+            const hasNumber = /[0-9]/.test(password);
+
+            document.getElementById("ruleLength").className = `password-rule ${hasLength ? "valid" : ""}`;
+            document.getElementById("ruleLetter").className = `password-rule ${hasLetter ? "valid" : ""}`;
+            document.getElementById("ruleNumber").className = `password-rule ${hasNumber ? "valid" : ""}`;
+
+            let score = 0;
+            if (hasLength) score++;
+            if (hasLetter) score++;
+            if (hasNumber) score++;
+
+            const seg1 = document.getElementById("seg1");
+            const seg2 = document.getElementById("seg2");
+            const seg3 = document.getElementById("seg3");
+
+            seg1.style.background = score > 0 ? "var(--warning)" : "var(--border)";
+            seg2.style.background = score > 1 ? "var(--warning)" : "var(--border)";
+            seg3.style.background = score === 3 ? "var(--success)" : "var(--border)";
+        }
+
+        async function handleSignUpSubmission() {
+            const emailInput = document.getElementById("signupEmail").value.trim().toLowerCase();
+            const passwordInput = document.getElementById("signupPassword").value;
+            const confirmInput = document.getElementById("signupConfirmPassword").value;
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            let valid = true;
+
+            if (!emailRegex.test(emailInput)) {
+                document.getElementById("errorSignupEmail").style.display = "block";
+                valid = false;
+            } else {
+                document.getElementById("errorSignupEmail").style.display = "none";
+            }
+
+            if (passwordInput.length < 8 || !/[a-zA-Z]/.test(passwordInput) || !/[0-9]/.test(passwordInput)) {
+                document.getElementById("errorSignupPassword").style.display = "block";
+                valid = false;
+            } else {
+                document.getElementById("errorSignupPassword").style.display = "none";
+            }
+
+            if (passwordInput !== confirmInput) {
+                document.getElementById("errorConfirmPassword").style.display = "block";
+                valid = false;
+            } else {
+                document.getElementById("errorConfirmPassword").style.display = "none";
+            }
+
+            if (!valid) return;
+
+            modalActionBtn.disabled = true;
+            modalActionBtn.textContent = "Checking email...";
+
+            try {
+                const existing = await findUserByEmail(emailInput);
+                if (existing) {
+                    showToast("An account with this email already exists.", true);
+                    modalActionBtn.disabled = false;
+                    modalActionBtn.textContent = "Create Account";
+                    return;
+                }
+
+                modalActionBtn.textContent = "Creating account...";
+                const userId = crypto.randomUUID();
+                const passwordHash = await hashPassword(passwordInput);
+
+                const firstUserPayload = {
+                    userId: userId,
+                    email: emailInput,
+                    passwordHash: passwordHash,
+                    name: "",
+                    nickname: "",
+                    age: null,
+                    country: "",
+                    gender: "",
+                    hobbies: [],
+                    bio: "",
+                    onboardingCompleted: false,
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp(),
+                    lastLoginAt: serverTimestamp()
+                };
+
+                await setDoc(doc(db, "users", userId), firstUserPayload);
+                localStorage.setItem("metoUserId", userId);
+                activeUserId = userId;
+                formData.email = emailInput;
+
+                showToast("Account created! Let's set up your profile.");
+                setTimeout(() => {
+                    modalActionBtn.disabled = false;
+                    startOnboardingMode();
+                }, 800);
+
+            } catch (err) {
+                console.error("Signup error:", err);
+                showToast("Network or database error. Please try again.", true);
+                modalActionBtn.disabled = false;
+                modalActionBtn.textContent = "Create Account";
+            }
+        }
+
+        async function handleLoginSubmission() {
+            const emailInput = document.getElementById("loginEmail").value.trim().toLowerCase();
+            const passwordInput = document.getElementById("loginPassword").value;
+
+            if (!emailInput || !passwordInput) {
+                showToast("Please enter email and password.", true);
+                return;
+            }
+
+            modalActionBtn.disabled = true;
+            modalActionBtn.textContent = "Signing you in...";
+
+            try {
+                const user = await findUserByEmail(emailInput);
+                if (!user) {
+                    showToast("Account not found. Please sign up.", true);
+                    modalActionBtn.disabled = false;
+                    modalActionBtn.textContent = "Log in";
+                    return;
+                }
+
+                const isPasswordValid = await verifyPassword(passwordInput, user.passwordHash);
+                if (!isPasswordValid) {
+                    showToast("Incorrect password. Please try again.", true);
+                    modalActionBtn.disabled = false;
+                    modalActionBtn.textContent = "Log in";
+                    return;
+                }
+
+                localStorage.setItem("metoUserId", user.userId);
+                activeUserId = user.userId;
+
+                // Update lastLoginAt
+                await setDoc(doc(db, "users", user.userId), { lastLoginAt: serverTimestamp() }, { merge: true });
+
+                showToast("Welcome back! Entering Meto...");
+                setTimeout(() => {
+                    if (user.onboardingCompleted) {
+                        window.location.href = "chat.html";
+                    } else {
+                        startOnboardingMode();
+                    }
+                }, 1000);
+
+            } catch (err) {
+                console.error("Login error:", err);
+                showToast("Login failed. Check connection.", true);
+                modalActionBtn.disabled = false;
+                modalActionBtn.textContent = "Log in";
+            }
+        }
+
+        // Onboarding Setup & Flow
+        function setupOnboardingInteractions() {
+            setupGenderSelection();
+            setupHobbiesChips();
+            setupCountrySearch();
+            setupBioCounter();
+            if (prevBtn) prevBtn.onclick = handleOnboardingPrev;
+        }
+
+        function updateOnboardingStepView() {
+            document.querySelectorAll(".wizard-step").forEach(step => {
+                const sNum = parseInt(step.getAttribute("data-step"));
+                step.classList.toggle("active", sNum === currentOnboardingStep);
+            });
+
+            const percent = (currentOnboardingStep / totalOnboardingSteps) * 100;
+            progressBarFill.style.width = `${percent}%`;
+            modalStepIndicator.textContent = `Step ${currentOnboardingStep} of ${totalOnboardingSteps}`;
+            
+            const titles = [
+                "What's your name?", "Choose a nickname", "How old are you?", "Where are you from?",
+                "What's your gender?", "Select your hobbies", "Write a short bio", "Review your profile"
+            ];
+            modalTitle.textContent = titles[currentOnboardingStep - 1];
+            prevBtn.style.display = currentOnboardingStep > 1 ? "inline-flex" : "none";
+            modalActionBtn.textContent = currentOnboardingStep === totalOnboardingSteps ? "Complete Profile" : "Continue";
+
+            if (currentOnboardingStep === 8) populateReviewData();
+        }
+
+        function handleOnboardingPrev() {
+            if (currentOnboardingStep > 1) {
+                currentOnboardingStep--;
+                updateOnboardingStepView();
+            }
+        }
+
+        async function handleOnboardingNext() {
+            if (!validateOnboardingStep()) return;
+
+            if (currentOnboardingStep < totalOnboardingSteps) {
+                currentOnboardingStep++;
+                updateOnboardingStepView();
+            } else {
+                await saveProfileToFirestore();
+            }
+        }
+
+        function validateOnboardingStep() {
+            if (currentOnboardingStep === 1) {
+                const val = document.getElementById("inputName").value.trim();
+                if (!val) {
+                    document.getElementById("errorName").style.display = "block";
+                    return false;
+                }
+                document.getElementById("errorName").style.display = "none";
+                formData.name = val;
+                return true;
+            }
+            if (currentOnboardingStep === 2) {
+                const val = document.getElementById("inputNickname").value.trim();
+                if (!val || val.length > 30) {
+                    document.getElementById("errorNickname").style.display = "block";
+                    return false;
+                }
+                document.getElementById("errorNickname").style.display = "none";
+                formData.nickname = val;
+                return true;
+            }
+            if (currentOnboardingStep === 3) {
+                const val = parseInt(document.getElementById("inputAge").value);
+                if (isNaN(val) || val < 13 || val > 120) {
+                    document.getElementById("errorAge").style.display = "block";
+                    return false;
+                }
+                document.getElementById("errorAge").style.display = "none";
+                formData.age = val;
+                return true;
+            }
+            if (currentOnboardingStep === 4) {
+                if (!formData.country) {
+                    document.getElementById("errorCountry").style.display = "block";
+                    return false;
+                }
+                document.getElementById("errorCountry").style.display = "none";
+                return true;
+            }
+            if (currentOnboardingStep === 6) {
+                if (formData.hobbies.length < 3) {
+                    document.getElementById("errorHobbies").style.display = "block";
+                    return false;
+                }
+                document.getElementById("errorHobbies").style.display = "none";
+                return true;
+            }
+            if (currentOnboardingStep === 7) {
+                formData.bio = document.getElementById("inputBio").value.trim();
+                return true;
+            }
+            return true;
+        }
+
+        function setupGenderSelection() {
+            const buttons = document.querySelectorAll(".gender-btn");
+            buttons.forEach(btn => {
+                btn.onclick = () => {
+                    buttons.forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    formData.gender = btn.getAttribute("data-gender");
+                };
+            });
+        }
+
+        function setupCountrySearch() {
+            const searchInput = document.getElementById("countrySearch");
+            const listContainer = document.getElementById("countryList");
+
+            const render = (filter = "") => {
+                listContainer.innerHTML = "";
+                const filtered = COUNTRIES.filter(c => c.name.toLowerCase().includes(filter.toLowerCase()));
+                filtered.forEach(c => {
+                    const item = document.createElement("div");
+                    item.className = `country-item ${formData.country === c.name ? "selected" : ""}`;
+                    item.textContent = c.name;
+                    item.onclick = () => {
+                        formData.country = c.name;
+                        searchInput.value = c.name;
+                        listContainer.style.display = "none";
+                    };
+                    listContainer.appendChild(item);
+                });
+                listContainer.style.display = filtered.length ? "block" : "none";
+            };
+
+            searchInput.onfocus = () => render(searchInput.value);
+            searchInput.oninput = (e) => render(e.target.value);
+        }
+
+        function setupHobbiesChips() {
+            const container = document.getElementById("hobbiesContainer");
+            const searchInput = document.getElementById("hobbySearch");
+
+            const render = (filter = "") => {
+                container.innerHTML = "";
+                const filtered = HOBBIES.filter(h => h.label.toLowerCase().includes(filter.toLowerCase()));
+                filtered.forEach(h => {
+                    const chip = document.createElement("div");
+                    chip.className = `hobby-chip ${formData.hobbies.includes(h.id) ? "active" : ""}`;
+                    chip.textContent = h.label;
+                    chip.onclick = () => {
+                        if (formData.hobbies.includes(h.id)) {
+                            formData.hobbies = formData.hobbies.filter(id => id !== h.id);
+                            chip.classList.remove("active");
+                        } else {
+                            if (formData.hobbies.length >= 10) return;
+                            formData.hobbies.push(h.id);
+                            chip.classList.add("active");
+                        }
+                    };
+                    container.appendChild(chip);
+                });
+            };
+
+            render();
+            searchInput.oninput = (e) => render(e.target.value);
+        }
+
+        function setupBioCounter() {
+            const bioInput = document.getElementById("inputBio");
+            const counter = document.getElementById("charCount");
+            bioInput.oninput = () => counter.textContent = bioInput.value.length;
+        }
+
+        function populateReviewData() {
+            document.getElementById("revEmail").textContent = formData.email || activeUserId;
+            document.getElementById("revName").textContent = formData.name;
+            document.getElementById("revNickname").textContent = formData.nickname;
+            document.getElementById("revAgeGender").textContent = `${formData.age} yrs, ${formData.gender}`;
+            document.getElementById("revCountry").textContent = formData.country;
+            document.getElementById("revHobbies").textContent = formData.hobbies.join(", ");
+            document.getElementById("revBio").textContent = formData.bio || "No bio provided.";
+        }
+
+        async function saveProfileToFirestore() {
+            modalActionBtn.disabled = true;
+            modalActionBtn.textContent = "Saving your profile...";
+
+            try {
+                const userDocRef = doc(db, "users", activeUserId);
+                const updatePayload = {
+                    name: formData.name,
+                    nickname: formData.nickname,
+                    age: formData.age,
+                    country: formData.country,
+                    gender: formData.gender,
+                    hobbies: formData.hobbies,
+                    bio: formData.bio,
+                    onboardingCompleted: true,
+                    updatedAt: serverTimestamp()
+                };
+
+                await setDoc(userDocRef, updatePayload, { merge: true });
+
+                showToast("You're all set! Entering Meto...");
+                setTimeout(() => {
+                    window.location.href = "chat.html";
+                }, 1200);
+
+            } catch (err) {
+                console.error("Profile save error:", err);
+                showToast("Failed to save profile. Try again.", true);
+                modalActionBtn.disabled = false;
+                modalActionBtn.textContent = "Complete Profile";
+            }
+        }
+
+        function showToast(message, isError = false) {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            toast.className = `toast ${isError ? "error" : ""}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+    </script>
+</body>
+</html>
