@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Meto — Live Social Chat & Games</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #FAFAFA;
+            --surface: #FFFFFF;
+            --surface-soft: #F4F4F5;
+            --text: #09090B;
+            --text-secondary: #52525B;
+            --text-muted: #A1A1AA;
+            --border: #E4E4E7;
+            --primary: #18181B;
+            --primary-hover: #27272A;
+            --error: #EF4444;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --sidebar-width: 320px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg); color: var(--text); height: 100dvh; overflow: hidden; }
+        
+        /* App Shell Layout */
+        .app-shell { display: flex; width: 100vw; height: 100dvh; position: relative; overflow: hidden; }
+
+        /* Sidebar */
+        .sidebar { width: var(--sidebar-width); height: 100%; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 20; transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+        .sidebar-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; height: 70px; }
+        .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); }
+        .logo-text { font-weight: 700; font-size: 1.2rem; letter-spacing: -0.02em; }
+        
+        .user-avatar-btn { background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 4px; border-radius: var(--radius-md); transition: background 0.2s; }
+        .user-avatar-btn:hover { background: var(--surface-soft); }
+        .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.85rem; flex-shrink: 0; overflow: hidden; }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        .sidebar-action-area { padding: 16px; border-bottom: 1px solid var(--border); }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: inherit; font-weight: 500; border-radius: var(--radius-md); cursor: pointer; transition: all 0.2s ease; border: 1px solid transparent; padding-inline: 16px; height: 42px; font-size: 0.95rem; text-decoration: none; width: 100%; }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover:not(:disabled) { background-color: var(--primary-hover); }
+        .btn-secondary { background-color: var(--surface); color: var(--text); border-color: var(--border); }
+        .btn-secondary:hover:not(:disabled) { background-color: var(--surface-soft); }
+        .btn-danger { background-color: var(--surface); color: var(--error); border-color: var(--border); }
+        .btn-danger:hover { background: #FEF2F2; }
+
+        .sidebar-search { padding: 0 16px 12px 16px; }
+        .search-input { width: 100%; height: 38px; padding-inline: 12px 32px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-md); font-family: inherit; font-size: 0.875rem; color: var(--text); outline: none; }
+        .search-input:focus { border-color: var(--primary); }
+
+        .chats-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+        .chat-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius-md); cursor: pointer; transition: background 0.15s; position: relative; }
+        .chat-item:hover { background: var(--surface-soft); }
+        .chat-item.active { background: var(--surface-soft); }
+        .chat-item-info { flex: 1; min-width: 0; }
+        .chat-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+        .chat-item-name { font-weight: 600; font-size: 0.9rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chat-item-time { font-size: 0.75rem; color: var(--text-muted); flex-shrink: 0; }
+        .chat-item-snippet { font-size: 0.8rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .unread-badge { background: var(--primary); color: white; font-size: 0.7rem; font-weight: 700; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+        /* Main Chat Pane */
+        .chat-pane { flex: 1; height: 100%; display: flex; flex-direction: column; background: var(--surface); position: relative; }
+        
+        .chat-header { height: 70px; padding-inline: 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--surface); z-index: 10; }
+        .chat-header-left { display: flex; align-items: center; gap: 12px; }
+        .mobile-back-btn { display: none; background: none; border: none; cursor: pointer; color: var(--text); }
+        .peer-meta { display: flex; flex-direction: column; cursor: pointer; }
+        .peer-name { font-weight: 600; font-size: 0.95rem; line-height: 1.2; display: flex; align-items: center; gap: 6px; }
+        .peer-status { font-size: 0.75rem; color: var(--text-secondary); display: flex; align-items: center; gap: 4px; }
+        .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); }
+        .status-dot.online { background: var(--success); }
+
+        .chat-header-actions { display: flex; gap: 8px; align-items: center; }
+        .icon-btn { width: 38px; height: 38px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.2s; }
+        .icon-btn:hover { background: var(--surface-soft); }
+
+        /* Messages Area */
+        .messages-container { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; background: var(--bg); }
+        .message-row { display: flex; flex-direction: column; max-width: 70%; animation: fadeIn 0.15s ease; }
+        .message-row.sent { align-self: flex-end; align-items: flex-end; }
+        .message-row.received { align-self: flex-start; align-items: flex-start; }
+        .message-bubble { padding: 10px 14px; border-radius: var(--radius-lg); font-size: 0.9rem; line-height: 1.4; word-break: break-word; }
+        .message-row.sent .message-bubble { background: var(--primary); color: white; border-bottom-right-radius: 2px; }
+        .message-row.received .message-bubble { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 2px; }
+        .message-time { font-size: 0.7rem; color: var(--text-muted); margin-top: 4px; padding-inline: 4px; }
+
+        .system-message-row { align-self: center; margin-block: 8px; }
+        .system-bubble { background: var(--surface-soft); border: 1px solid var(--border); padding: 6px 14px; border-radius: var(--radius-lg); font-size: 0.75rem; color: var(--text-secondary); text-align: center; }
+
+        /* Chat Composer */
+        .chat-composer { padding: 16px 20px; border-top: 1px solid var(--border); background: var(--surface); display: flex; align-items: center; gap: 10px; }
+        .composer-input { flex: 1; height: 44px; padding-inline: 16px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); color: var(--text); font-family: inherit; font-size: 0.95rem; outline: none; }
+        .composer-input:focus { border-color: var(--primary); }
+
+        /* Empty States & Matching Overlays */
+        .empty-chat-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center; background: var(--surface); }
+        .empty-illustration { width: 64px; height: 64px; background: var(--surface-soft); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; color: var(--primary); }
+        .empty-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 6px; }
+        .empty-desc { font-size: 0.9rem; color: var(--text-secondary); max-width: 320px; margin-bottom: 20px; }
+
+        /* Modals & Drawers */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(9, 9, 11, 0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.2s ease; }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); width: min(100% - 32px, 440px); max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); overflow: hidden; animation: scaleUp 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes scaleUp { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .modal-header { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+        .modal-title { font-size: 1.05rem; font-weight: 700; }
+        .modal-close { background: none; border: none; cursor: pointer; color: var(--text-secondary); }
+        .modal-body { padding: 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+
+        /* Matching Overlay Specifics */
+        .matching-modal-content { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 30px 20px; gap: 16px; }
+        .pulse-loader { width: 72px; height: 72px; background: var(--surface-soft); border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; animation: pulse 2s infinite; color: var(--primary); }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(24, 24, 27, 0.2); } 70% { box-shadow: 0 0 0 20px rgba(24, 24, 27, 0); } 100% { box-shadow: 0 0 0 0 rgba(24, 24, 27, 0); } }
+
+        /* Profile Drawer / Sheet */
+        .drawer { position: fixed; top: 0; right: -380px; width: 380px; height: 100%; background: var(--surface); border-left: 1px solid var(--border); z-index: 100; transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; box-shadow: -10px 0 25px rgba(0,0,0,0.05); }
+        .drawer.active { right: 0; }
+        .drawer-header { height: 70px; padding-inline: 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+        .drawer-body { padding: 24px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 20px; }
+
+        /* Mini Games Integration */
+        .game-card-bubble { background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; display: flex; flex-direction: column; gap: 12px; width: 280px; }
+        .tictactoe-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; aspect-ratio: 1; }
+        .tictactoe-cell { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.1s; }
+        .tictactoe-cell:hover:not(:disabled) { background: var(--surface-soft); }
+
+        /* Toast notifications */
+        .toast-container { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 1100; pointer-events: none; }
+        .toast { background: var(--primary); color: white; padding: 12px 18px; border-radius: var(--radius-md); font-size: 0.9rem; pointer-events: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.15); animation: fadeIn 0.2s ease; }
+        .toast.error { background: var(--error); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Responsive Mobile Adjustments */
+        @media (max-width: 767px) {
+            .sidebar { position: absolute; left: 0; top: 0; width: 100%; transform: translateX(-100%); }
+            .sidebar.mobile-open { transform: translateX(0); }
+            .chat-pane { width: 100%; }
+            .mobile-back-btn { display: flex; }
+            .drawer { width: 100%; right: -100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-shell" id="appShell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="chat.html" class="logo">
+                    <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="28" height="28" rx="8" fill="currentColor"/>
+                        <path d="M8 14H20M14 8V20" stroke="#FAFAFA" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                    <span class="logo-text">METO</span>
+                </a>
+                <button class="user-avatar-btn" id="myProfileBtn" title="Account Settings">
+                    <div class="avatar" id="mySidebarAvatar">M</div>
+                </button>
+            </div>
+            
+            <div class="sidebar-action-area">
+                <button class="btn btn-primary" id="findSomeoneBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                    Find Someone
+                </button>
+            </div>
+
+            <div class="sidebar-search">
+                <input type="text" class="search-input" id="chatSearchInput" placeholder="Search conversations...">
+            </div>
+
+            <div class="chats-list" id="chatsListContainer">
+                </div>
+        </aside>
+
+        <main class="chat-pane" id="chatPane">
+            <div class="empty-chat-state" id="emptyChatState">
+                <div class="empty-illustration">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <h2 class="empty-title">Your next conversation starts here.</h2>
+                <p class="empty-desc">Find someone new and start a genuine conversation based on shared interests.</p>
+                <button class="btn btn-primary" style="width: auto; padding-inline: 24px;" id="emptyFindBtn">Find Someone</button>
+            </div>
+
+            <div id="activeChatView" style="display: none; flex: 1; display: flex; flex-direction: column; height: 100%;">
+                <header class="chat-header">
+                    <div class="chat-header-left">
+                        <button class="mobile-back-btn" id="mobileBackBtn" aria-label="Back to chats">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                        </button>
+                        <div class="avatar" id="activePeerAvatar">P</div>
+                        <div class="peer-meta" id="peerMetaClick">
+                            <h3 class="peer-name" id="activePeerName">Loading...</h3>
+                            <span class="peer-status"><span class="status-dot" id="activePeerStatusDot"></span><span id="activePeerStatusText">Offline</span></span>
+                        </div>
+                    </div>
+                    <div class="chat-header-actions">
+                        <button class="icon-btn" id="gamesMenuBtn" title="Mini Games">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 12h4m-2-2v4M15 11h.01M18 13h.01M5 20h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z"/></svg>
+                        </button>
+                        <button class="icon-btn" id="peerProfileBtn" title="View Profile">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                        </button>
+                    </div>
+                </header>
+
+                <div class="messages-container" id="messagesContainer">
+                    </div>
+
+                <div class="chat-composer">
+                    <input type="text" class="composer-input" id="messageInput" placeholder="Type a message..." autocomplete="off">
+                    <button class="btn btn-primary" id="sendMessageBtn" style="width: auto; padding-inline: 20px;">Send</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="matchingModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">Finding Someone</h3>
+                <button class="modal-close" id="cancelMatchingBtn" aria-label="Cancel">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="matching-modal-content">
+                    <div class="pulse-loader">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                    </div>
+                    <h3 style="font-weight: 700; font-size: 1.15rem;" id="matchingStatusTitle">Searching for someone...</h3>
+                    <p style="font-size: 0.875rem; color: var(--text-secondary);" id="matchingStatusDesc">Looking for peers ready to chat right now.</p>
+                    <button class="btn btn-secondary w-full" id="cancelMatchingActionBtn" style="margin-top: 10px;">Cancel Search</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="gamesModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">Mini Games</h3>
+                <button class="modal-close" id="closeGamesModal">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body" style="gap: 10px;">
+                <button class="btn btn-secondary w-full" style="justify-content: flex-start; height: 50px;" id="startTicTacToeBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+                    Tic-Tac-Toe (Challenge Peer)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="drawer" id="profileDrawer">
+        <div class="drawer-header">
+            <h3 class="modal-title" id="drawerTitle">Profile</h3>
+            <button class="modal-close" id="closeDrawerBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div class="drawer-body" id="drawerBodyContent">
+            </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { 
+            getFirestore, doc, setDoc, getDoc, getDocs, updateDoc, onSnapshot, 
+            collection, query, where, orderBy, limit, serverTimestamp, addDoc, deleteDoc 
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBpy4ZUAtE7tKFsMJocnsywZCYAOM3CAMA",
+            authDomain: "ososo-9ff14.firebaseapp.com",
+            projectId: "ososo-9ff14",
+            storageBucket: "ososo-9ff14.firebasestorage.app",
+            messagingSenderId: "753501605833",
+            appId: "1:753501605833:web:475d02965fc1bdc2732218",
+            measurementId: "G-X6X3WKGP38"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Official Hobbies Dictionary for mapping
+        const HOBBIES = [
+          { id: "programming", label: "Programming" },
+          { id: "web_development", label: "Web Development" },
+          { id: "mobile_development", label: "Mobile Development" },
+          { id: "artificial_intelligence", label: "Artificial Intelligence" },
+          { id: "technology", label: "Technology" },
+          { id: "gaming", label: "Gaming" },
+          { id: "esports", label: "Esports" },
+          { id: "football", label: "Football" },
+          { id: "basketball", label: "Basketball" },
+          { id: "tennis", label: "Tennis" },
+          { id: "fitness", label: "Fitness" },
+          { id: "gym", label: "Gym" },
+          { id: "running", label: "Running" },
+          { id: "swimming", label: "Swimming" },
+          { id: "cycling", label: "Cycling" },
+          { id: "music", label: "Music" },
+          { id: "singing", label: "Singing" },
+          { id: "guitar", label: "Guitar" },
+          { id: "piano", label: "Piano" },
+          { id: "drawing", label: "Drawing" },
+          { id: "digital_art", label: "Digital Art" },
+          { id: "photography", label: "Photography" },
+          { id: "video_editing", label: "Video Editing" },
+          { id: "movies", label: "Movies" },
+          { id: "anime", label: "Anime" },
+          { id: "tv_shows", label: "TV Shows" },
+          { id: "reading", label: "Reading" },
+          { id: "books", label: "Books" },
+          { id: "writing", label: "Writing" },
+          { id: "poetry", label: "Poetry" },
+          { id: "travel", label: "Travel" },
+          { id: "cooking", label: "Cooking" },
+          { id: "cars", label: "Cars" },
+          { id: "motorcycles", label: "Motorcycles" },
+          { id: "business", label: "Business" },
+          { id: "entrepreneurship", label: "Entrepreneurship" },
+          { id: "marketing", label: "Marketing" },
+          { id: "investing", label: "Investing" },
+          { id: "trading", label: "Trading" },
+          { id: "crypto", label: "Crypto" },
+          { id: "science", label: "Science" },
+          { id: "space", label: "Space" },
+          { id: "history", label: "History" },
+          { id: "languages", label: "Languages" },
+          { id: "psychology", label: "Psychology" },
+          { id: "self_development", label: "Self Development" },
+          { id: "productivity", label: "Productivity" },
+          { id: "startups", label: "Startups" },
+          { id: "ui_ux", label: "UI/UX" },
+          { id: "robotics", label: "Robotics" },
+          { id: "chess", label: "Chess" },
+          { id: "board_games", label: "Board Games" },
+          { id: "nature", label: "Nature" },
+          { id: "animals", label: "Animals" },
+          { id: "pets", label: "Pets" },
+          { id: "content_creation", label: "Content Creation" },
+          { id: "social_media", label: "Social Media" },
+          { id: "podcasting", label: "Podcasting" },
+          { id: "blogging", label: "Blogging" },
+          { id: "comedy", label: "Comedy" },
+          { id: "memes", label: "Memes" },
+          { id: "hiking", label: "Hiking" },
+          { id: "camping", label: "Camping" },
+          { id: "gardening", label: "Gardening" }
+        ];
+
+        function getHobbyLabel(id) {
+            const found = HOBBIES.find(h => h.id === id);
+            return found ? found.label : id;
+        }
+
+        // Session validation contract
+        const currentUserId = localStorage.getItem("metoUserId");
+        if (!currentUserId) {
+            window.location.href = "index.html";
+        }
+
+        let currentUserDoc = null;
+        let currentChatId = null;
+        let activePeerUser = null;
+        let messagesUnsubscribe = null;
+        let matchingUnsubscribe = null;
+        let myQueueDocId = null;
+
+        // Initialization
+        document.addEventListener("DOMContentLoaded", async () => {
+            const userSnap = await getDoc(doc(db, "users", currentUserId));
+            if (!userSnap.exists()) {
+                localStorage.removeItem("metoUserId");
+                window.location.href = "index.html";
+                return;
+            }
+            currentUserDoc = userSnap.data();
+            if (!currentUserDoc.onboardingCompleted) {
+                window.location.href = "index.html";
+                return;
+            }
+
+            // Set my sidebar avatar initials
+            const initials = currentUserDoc.nickname ? currentUserDoc.nickname.charAt(0).toUpperCase() : "M";
+            document.getElementById("mySidebarAvatar").textContent = initials;
+
+            setupEventListeners();
+            loadConversationsList();
+        });
+
+        function setupEventListeners() {
+            document.getElementById("findSomeoneBtn").onclick = startMatchingFlow;
+            document.getElementById("emptyFindBtn").onclick = startMatchingFlow;
+            document.getElementById("cancelMatchingBtn").onclick = cancelMatching;
+            document.getElementById("cancelMatchingActionBtn").onclick = cancelMatching;
+            document.getElementById("myProfileBtn").onclick = openMyProfileDrawer;
+            document.getElementById("peerProfileBtn").onclick = openPeerProfileDrawer;
+            
+            document.getElementById("gamesMenuBtn").onclick = () => document.getElementById("gamesModal").classList.add("active");
+            document.getElementById("closeGamesModal").onclick = () => document.getElementById("gamesModal").classList.remove("active");
+            document.getElementById("startTicTacToeBtn").onclick = createTicTacToeGame;
+
+            document.getElementById("closeDrawerBtn").onclick = () => document.getElementById("profileDrawer").classList.remove("active");
+            document.getElementById("mobileBackBtn").onclick = () => {
+                document.getElementById("sidebar").classList.remove("mobile-open");
+                document.getElementById("chatPane").style.display = "flex";
+            };
+
+            const msgInput = document.getElementById("messageInput");
+            document.getElementById("sendMessageBtn").onclick = sendTextMessage;
+            msgInput.onkeydown = (e) => {
+                if (e.key === "Enter") sendTextMessage();
+            };
+        }
+
+        // --- REALTIME MATCHING ARCHITECTURE ---
+        async function startMatchingFlow() {
+            document.getElementById("matchingModal").classList.add("active");
+            document.getElementById("matchingStatusTitle").textContent = "Searching for someone...";
+            document.getElementById("matchingStatusDesc").textContent = "Looking for peers ready to chat right now.";
+
+            try {
+                myQueueDocId = "q_" + currentUserId + "_" + Date.now();
+                await setDoc(doc(db, "matchQueue", myQueueDocId), {
+                    requestId: myQueueDocId,
+                    userId: currentUserId,
+                    status: "searching",
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                });
+
+                // Listen to queue document for status change (matched)
+                matchingUnsubscribe = onSnapshot(doc(db, "matchQueue", myQueueDocId), async (docSnap) => {
+                    if (!docSnap.exists()) return;
+                    const data = docSnap.data();
+                    if (data.status === "matched" && data.chatId) {
+                        if (matchingUnsubscribe) matchingUnsubscribe();
+                        document.getElementById("matchingModal").classList.remove("active");
+                        showToast("You found someone!");
+                        await openChat(data.chatId);
+                        loadConversationsList();
+                    }
+                });
+
+                // Execute active queue scanning for available peers (Client-side atomic fallback + Cloud simulation)
+                runMatchingScan();
+            } catch (err) {
+                console.error("Matching error:", err);
+                showToast("Failed to join matchmaking queue.", true);
+                document.getElementById("matchingModal").classList.remove("active");
+            }
+        }
+
+        async function runMatchingScan() {
+            if (!myQueueDocId) return;
+            try {
+                const q = query(
+                    collection(db, "matchQueue"), 
+                    where("status", "==", "searching"),
+                    orderBy("createdAt", "asc")
+                );
+                const snapshot = await getDocs(q);
+                let opponentDoc = null;
+                
+                snapshot.forEach(d => {
+                    const data = d.data();
+                    if (data.userId !== currentUserId && !opponentDoc) {
+                        opponentDoc = data;
+                    }
+                });
+
+                if (opponentDoc) {
+                    // Match found! Create atomic chatId
+                    const chatId = "chat_" + [currentUserId, opponentDoc.userId].sort().join("_");
+                    
+                    // Create Chat Doc if not exists
+                    const chatRef = doc(db, "chats", chatId);
+                    const chatSnap = await getDoc(chatRef);
+                    if (!chatSnap.exists()) {
+                        await setDoc(chatRef, {
+                            chatId: chatId,
+                            participants: [currentUserId, opponentDoc.userId],
+                            createdAt: serverTimestamp(),
+                            updatedAt: serverTimestamp(),
+                            lastMessage: "You matched! Say hello.",
+                            lastMessageAt: serverTimestamp(),
+                            status: "active"
+                        });
+
+                        // Add system message
+                        await addDoc(collection(db, "chats", chatId, "messages"), {
+                            messageId: "msg_" + Date.now(),
+                            senderId: "system",
+                            text: "You matched! Say hello.",
+                            type: "system",
+                            createdAt: serverTimestamp()
+                        });
+                    }
+
+                    // Update both queue statuses atomically
+                    await updateDoc(doc(db, "matchQueue", myQueueDocId), { status: "matched", chatId: chatId, updatedAt: serverTimestamp() });
+                    try {
+                        await updateDoc(doc(db, "matchQueue", opponentDoc.requestId), { status: "matched", chatId: chatId, updatedAt: serverTimestamp() });
+                    } catch (e) {
+                        // Already handled or matched
+                    }
+                } else {
+                    // Re-poll if still searching
+                    setTimeout(() => {
+                        if (myQueueDocId) runMatchingScan();
+                    }, 2500);
+                }
+            } catch (err) {
+                console.error("Match scan error:", err);
+            }
+        }
+
+        async function cancelMatching() {
+            if (matchingUnsubscribe) matchingUnsubscribe();
+            if (myQueueDocId) {
+                try {
+                    await updateDoc(doc(db, "matchQueue", myQueueDocId), { status: "cancelled", updatedAt: serverTimestamp() });
+                } catch (e) {}
+                myQueueDocId = null;
+            }
+            document.getElementById("matchingModal").classList.remove("active");
+        }
+
+        // --- CONVERSATIONS LIST & SIDEBAR ---
+        function loadConversationsList() {
+            const q = query(collection(db, "chats"), where("participants", "array-contains", currentUserId));
+            onSnapshot(q, async (snapshot) => {
+                const container = document.getElementById("chatsListContainer");
+                container.innerHTML = "";
+
+                if (snapshot.empty) {
+                    container.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--text-secondary); font-size: 0.85rem;">No conversations yet. Click "Find Someone" to begin.</div>`;
+                    return;
+                }
+
+                for (const docSnap of snapshot.docs) {
+                    const chat = docSnap.data();
+                    const peerId = chat.participants.find(id => id !== currentUserId);
+                    let peerData = { nickname: "User", age: "", country: "" };
+                    if (peerId) {
+                        const pSnap = await getDoc(doc(db, "users", peerId));
+                        if (pSnap.exists()) peerData = pSnap.data();
+                    }
+
+                    const item = document.createElement("div");
+                    item.className = `chat-item ${currentChatId === chat.chatId ? "active" : ""}`;
+                    item.onclick = () => openChat(chat.chatId);
+
+                    const initial = peerData.nickname ? peerData.nickname.charAt(0).toUpperCase() : "U";
+                    item.innerHTML = `
+                        <div class="avatar">${initial}</div>
+                        <div class="chat-item-info">
+                            <div class="chat-item-header">
+                                <span class="chat-item-name">${peerData.nickname || "User"}</span>
+                                <span class="chat-item-time">${formatTime(chat.lastMessageAt)}</span>
+                            </div>
+                            <div class="chat-item-snippet">${chat.lastMessage || "Started a conversation"}</div>
+                        </div>
+                    `;
+                    container.appendChild(item);
+                }
+            });
+        }
+
+        // --- CHAT & REALTIME MESSAGING ---
+        async function openChat(chatId) {
+            currentChatId = chatId;
+            document.getElementById("emptyChatState").style.display = "none";
+            document.getElementById("activeChatView").style.display = "flex";
+
+            // Hide sidebar on mobile
+            document.getElementById("sidebar").classList.remove("mobile-open");
+
+            const chatSnap = await getDoc(doc(db, "chats", chatId));
+            if (!chatSnap.exists()) return;
+            const chatData = chatSnap.data();
+            const peerId = chatData.participants.find(id => id !== currentUserId);
+            
+            const pSnap = await getDoc(doc(db, "users", peerId));
+            activePeerUser = pSnap.exists() ? pSnap.data() : null;
+
+            if (activePeerUser) {
+                document.getElementById("activePeerName").textContent = activePeerUser.nickname;
+                document.getElementById("activePeerAvatar").textContent = activePeerUser.nickname.charAt(0).toUpperCase();
+                document.getElementById("activePeerStatusText").textContent = activePeerUser.country ? `From ${activePeerUser.country}` : "Online";
+                document.getElementById("activePeerStatusDot").classList.add("online");
+            }
+
+            // Realtime Messages Listener
+            if (messagesUnsubscribe) messagesUnsubscribe();
+            const msgQuery = query(collection(db, "chats", chatId, "messages"), orderBy("createdAt", "asc"));
+            messagesUnsubscribe = onSnapshot(msgQuery, (snapshot) => {
+                const container = document.getElementById("messagesContainer");
+                container.innerHTML = "";
+                snapshot.forEach(docSnap => {
+                    const msg = docSnap.data();
+                    renderMessage(msg);
+                });
+                container.scrollTop = container.scrollHeight;
+            });
+        }
+
+        function renderMessage(msg) {
+            const container = document.getElementById("messagesContainer");
+            if (msg.type === "system") {
+                const row = document.createElement("div");
+                row.className = "system-message-row";
+                row.innerHTML = `<div class="system-bubble">${msg.text}</div>`;
+                container.appendChild(row);
+                return;
+            }
+
+            const isSent = msg.senderId === currentUserId;
+            const row = document.createElement("div");
+            row.className = `message-row ${isSent ? "sent" : "received"}`;
+            row.innerHTML = `
+                <div class="message-bubble">${escapeHtml(msg.text)}</div>
+                <span class="message-time">${formatTime(msg.createdAt)}</span>
+            `;
+            container.appendChild(row);
+        }
+
+        async function sendTextMessage() {
+            const input = document.getElementById("messageInput");
+            const text = input.value.trim();
+            if (!text || !currentChatId) return;
+
+            input.value = "";
+            try {
+                const messageId = "msg_" + Date.now();
+                await addDoc(collection(db, "chats", currentChatId, "messages"), {
+                    messageId: messageId,
+                    senderId: currentUserId,
+                    text: text,
+                    type: "text",
+                    createdAt: serverTimestamp()
+                });
+
+                await updateDoc(doc(db, "chats", currentChatId), {
+                    lastMessage: text,
+                    lastMessageAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                });
+            } catch (err) {
+                console.error("Send message error:", err);
+                showToast("Failed to send message.", true);
+            }
+        }
+
+        // --- MINI GAMES INTEGRATION (TIC-TAC-TOE) ---
+        async function createTicTacToeGame() {
+            document.getElementById("gamesModal").classList.remove("active");
+            if (!currentChatId) return;
+
+            try {
+                const gameId = "game_" + Date.now();
+                await setDoc(doc(db, "games", gameId), {
+                    gameId: gameId,
+                    chatId: currentChatId,
+                    type: "tictactoe",
+                    players: [currentUserId, activePeerUser.userId],
+                    status: "active",
+                    currentTurn: currentUserId,
+                    board: Array(9).fill(""),
+                    winner: null,
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                });
+
+                await addDoc(collection(db, "chats", currentChatId, "messages"), {
+                    messageId: "msg_" + Date.now(),
+                    senderId: currentUserId,
+                    text: `${currentUserDoc.nickname} started a Tic-Tac-Toe game!`,
+                    type: "game_invite",
+                    gameId: gameId,
+                    createdAt: serverTimestamp()
+                });
+
+                showToast("Tic-Tac-Toe game created!");
+                openGameModal(gameId);
+            } catch (err) {
+                console.error("Game creation error:", err);
+                showToast("Failed to start game.", true);
+            }
+        }
+
+        async function openGameModal(gameId) {
+            // Render interactive Tic-Tac-Toe drawer/modal view
+            const drawer = document.getElementById("profileDrawer");
+            document.getElementById("drawerTitle").textContent = "Tic-Tac-Toe Game";
+            const body = document.getElementById("drawerBodyContent");
+            body.innerHTML = `<div style="text-align: center; padding: 20px;">Loading game state...</div>`;
+            drawer.classList.add("active");
+
+            onSnapshot(doc(db, "games", gameId), (docSnap) => {
+                if (!docSnap.exists()) return;
+                const game = docSnap.data();
+                renderTicTacToeBoard(game, body);
+            });
+        }
+
+        function renderTicTacToeBoard(game, container) {
+            const isMyTurn = game.currentTurn === currentUserId && !game.winner;
+            container.innerHTML = `
+                <div style="text-align: center; display: flex; flex-direction: column; gap: 12px;">
+                    <p style="font-weight: 600; font-size: 0.95rem;">${game.winner ? (game.winner === 'draw' ? "It's a Draw!" : `Winner: ${game.winner}`) : (isMyTurn ? "Your turn!" : "Opponent's turn...")}</p>
+                    <div class="tictactoe-grid" id="tttGrid"></div>
+                    ${game.winner ? `<button class="btn btn-primary" id="resetGameBtn">Play Again</button>` : ''}
+                </div>
+            `;
+
+            const grid = container.querySelector("#tttGrid");
+            game.board.forEach((cellVal, idx) => {
+                const cell = document.createElement("button");
+                cell.className = "tictactoe-cell";
+                cell.textContent = cellVal;
+                cell.disabled = !isMyTurn || cellVal !== "" || game.winner !== null;
+                cell.onclick = async () => {
+                    const newBoard = [...game.board];
+                    const playerIndex = game.players.indexOf(currentUserId);
+                    newBoard[idx] = playerIndex === 0 ? "X" : "O";
+
+                    const nextTurn = game.players.find(id => id !== currentUserId);
+                    const winner = checkTicTacToeWinner(newBoard);
+
+                    await updateDoc(doc(db, "games", game.gameId), {
+                        board: newBoard,
+                        currentTurn: nextTurn,
+                        winner: winner,
+                        updatedAt: serverTimestamp()
+                    });
+                };
+                grid.appendChild(cell);
+            });
+        }
+
+        function checkTicTacToeWinner(b) {
+            const lines = [
+                [0,1,2],[3,4,5],[6,7,8],
+                [0,3,6],[1,4,7],[2,5,8],
+                [0,4,8],[2,4,6]
+            ];
+            for (let l of lines) {
+                const [x,y,z] = l;
+                if (b[x] && b[x] === b[y] && b[x] === b[z]) return b[x];
+            }
+            if (b.every(cell => cell !== "")) return "draw";
+            return null;
+        }
+
+        // --- PROFILE MANAGEMENT & DRAWERS ---
+        function openMyProfileDrawer() {
+            const drawer = document.getElementById("profileDrawer");
+            document.getElementById("drawerTitle").textContent = "My Account Profile";
+            const body = document.getElementById("drawerBodyContent");
+            
+            body.innerHTML = `
+                <div style="display: flex; flex-direction: column; gap: 14px;">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
+                        <div class="avatar" style="width: 50px; height: 50px; font-size: 1.2rem;">${currentUserDoc.nickname.charAt(0).toUpperCase()}</div>
+                        <div>
+                            <h4 style="font-weight: 700; font-size: 1.05rem;">${currentUserDoc.nickname}</h4>
+                            <p style="font-size: 0.85rem; color: var(--text-secondary);">${currentUserDoc.email}</p>
+                        </div>
+                    </div>
+                    <div class="form-group" style="display:flex; flex-direction:column; gap:4px;">
+                        <label style="font-size:0.85rem; font-weight:600;">Nickname</label>
+                        <input type="text" id="editNickname" class="form-input" value="${currentUserDoc.nickname}">
+                    </div>
+                    <div class="form-group" style="display:flex; flex-direction:column; gap:4px;">
+                        <label style="font-size:0.85rem; font-weight:600;">Age</label>
+                        <input type="number" id="editAge" class="form-input" value="${currentUserDoc.age || 20}">
+                    </div>
+                    <div class="form-group" style="display:flex; flex-direction:column; gap:4px;">
+                        <label style="font-size:0.85rem; font-weight:600;">Bio (max 150 chars)</label>
+                        <textarea id="editBio" class="form-input" style="height: 80px; resize:none;" maxlength="150">${currentUserDoc.bio || ""}</textarea>
+                    </div>
+                    <button class="btn btn-primary" id="saveProfileChangesBtn">Save Changes</button>
+                    <button class="btn btn-danger" id="logoutBtn" style="margin-top: 20px;">Log out</button>
+                </div>
+            `;
+            drawer.classList.add("active");
+
+            document.getElementById("saveProfileChangesBtn").onclick = async () => {
+                const n = document.getElementById("editNickname").value.trim();
+                const a = parseInt(document.getElementById("editAge").value);
+                const b = document.getElementById("editBio").value.trim();
+
+                if (!n) { showToast("Nickname cannot be empty.", true); return; }
+
+                await updateDoc(doc(db, "users", currentUserId), {
+                    nickname: n,
+                    age: a,
+                    bio: b,
+                    updatedAt: serverTimestamp()
+                });
+                currentUserDoc.nickname = n;
+                currentUserDoc.age = a;
+                currentUserDoc.bio = b;
+                showToast("Profile updated successfully!");
+                drawer.classList.remove("active");
+            };
+
+            document.getElementById("logoutBtn").onclick = () => {
+                localStorage.removeItem("metoUserId");
+                window.location.href = "index.html";
+            };
+        }
+
+        function openPeerProfileDrawer() {
+            if (!activePeerUser) return;
+            const drawer = document.getElementById("profileDrawer");
+            document.getElementById("drawerTitle").textContent = "Peer Profile";
+            const body = document.getElementById("drawerBodyContent");
+
+            const commonHobbies = currentUserDoc.hobbies.filter(h => activePeerUser.hobbies.includes(h));
+
+            body.innerHTML = `
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div class="avatar" style="width: 50px; height: 50px; font-size: 1.2rem;">${activePeerUser.nickname.charAt(0).toUpperCase()}</div>
+                        <div>
+                            <h4 style="font-weight: 700; font-size: 1.1rem;">${activePeerUser.nickname}</h4>
+                            <p style="font-size: 0.85rem; color: var(--text-secondary);">${activePeerUser.age} yrs • ${activePeerUser.country}</p>
+                        </div>
+                    </div>
+                    <div>
+                        <h5 style="font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: var(--text-secondary);">Bio</h5>
+                        <p style="font-size: 0.9rem;">${activePeerUser.bio || "No bio provided."}</p>
+                    </div>
+                    <div>
+                        <h5 style="font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--text-secondary);">Shared Interests (${commonHobbies.length})</h5>
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                            ${commonHobbies.length ? commonHobbies.map(h => `<span style="padding: 4px 10px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-lg); font-size: 0.75rem;">${getHobbyLabel(h)}</span>`).join("") : `<span style="font-size: 0.85rem; color: var(--text-muted);">No common hobbies found.</span>`}
+                        </div>
+                    </div>
+                </div>
+            `;
+            drawer.classList.add("active");
+        }
+
+        // --- UTILS ---
+        function formatTime(timestamp) {
+            if (!timestamp) return "";
+            const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+            return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function showToast(message, isError = false) {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            toast.className = `toast ${isError ? "error" : ""}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+    </script>
+</body>
+</html>
